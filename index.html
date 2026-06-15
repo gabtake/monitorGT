@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0f1117">
+<title>Blindados Hunter</title>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#181c27;--bg3:#1f2436;--border:#2a3050;
+  --text:#e8eaf0;--muted:#7880a0;--accent:#4f7cff;
+  --green:#2ecc8a;--red:#ff5c5c;--amber:#f5a623;--r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;font-size:14px;
+  -webkit-tap-highlight-color:transparent}
+body{padding-bottom:64px;min-height:100vh}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:14px 16px 10px}
+header h1{font-size:15px;font-weight:700}
+header .upd{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* Filter chips */
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--bg2);
+  border-bottom:1px solid var(--border);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;font-size:12px;padding:6px 13px;border-radius:20px;border:1px solid var(--border);
+  color:var(--muted);background:var(--bg3);white-space:nowrap;transition:all .15s}
+.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(79,124,255,.1)}
+.chip .n{margin-left:5px;opacity:.7;font-size:10px}
+
+/* Main */
+main{padding:14px 16px 24px}
+.view{display:none}.view.on{display:block}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 8px;text-align:center}
+.stat .v{font-size:19px;font-weight:700}.stat .l{font-size:9px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.4px;margin-top:2px}
+.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}.b{color:var(--accent)}
+
+/* Section title */
+.sect{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);
+  margin:18px 0 8px}
+.sect:first-child{margin-top:0}
+
+/* Alert cards */
+.alert{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;
+  margin-bottom:8px}
+.alert-top{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.badge{font-size:9px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:5px;
+  white-space:nowrap;text-transform:uppercase;flex-shrink:0}
+.bNEW{background:rgba(46,204,138,.15);color:var(--green)}
+.bPRICE_DOWN{background:rgba(79,124,255,.15);color:var(--accent)}
+.bPRICE_UP{background:rgba(245,166,35,.15);color:var(--amber)}
+.bREMOVED{background:rgba(255,92,92,.12);color:var(--red)}
+.alert-title{font-size:13px;font-weight:600;line-height:1.35;flex:1}
+.alert-meta{font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.alert-price{display:flex;align-items:center;gap:8px;font-size:13px}
+.alert-price .delta{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px}
+.dd{background:rgba(79,124,255,.12);color:var(--accent)}.du{background:rgba(255,92,92,.12);color:var(--red)}
+.alert-link{display:inline-block;margin-top:8px;font-size:12px;color:var(--accent);text-decoration:none;
+  font-weight:600}
+
+/* Listing cards */
+.card{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  padding:10px;margin-bottom:8px;text-decoration:none;color:var(--text)}
+.card:active{border-color:var(--accent)}
+.card .thumb{width:84px;height:64px;border-radius:8px;object-fit:cover;background:var(--bg3);flex-shrink:0}
+.card .ph{width:84px;height:64px;border-radius:8px;background:var(--bg3);flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-size:22px;color:var(--muted)}
+.card .info{flex:1;min-width:0}
+.card .title{font-size:13px;font-weight:600;line-height:1.3;margin-bottom:4px;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.card .price{font-size:15px;font-weight:700;color:var(--accent);margin-bottom:3px}
+.card .meta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+.card .fipe{font-size:11px;display:flex;gap:6px;align-items:center}
+.card .fipe .pct{font-weight:700;padding:1px 6px;border-radius:4px;font-size:10px}
+.new-tag{display:inline-block;font-size:8px;font-weight:700;background:rgba(46,204,138,.15);color:var(--green);
+  padding:2px 5px;border-radius:3px;text-transform:uppercase;margin-left:5px;vertical-align:middle}
+
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:40px 20px}
+.loading{color:var(--muted);font-size:13px;text-align:center;padding:40px 20px}
+
+/* Tela de senha */
+.lock-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;
+  justify-content:center;z-index:100;padding:24px}
+.lock-box{width:100%;max-width:320px;text-align:center}
+.lock-box .icon{font-size:48px;margin-bottom:16px}
+.lock-box h2{font-size:18px;font-weight:700;margin-bottom:6px}
+.lock-box p{font-size:13px;color:var(--muted);margin-bottom:24px}
+.lock-box input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);padding:14px 16px;font-size:16px;text-align:center;outline:none;margin-bottom:12px;
+  letter-spacing:4px}
+.lock-box input:focus{border-color:var(--accent)}
+.lock-box button{width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--r);
+  padding:14px;font-size:14px;font-weight:700;cursor:pointer}
+.lock-box button:active{opacity:.85}
+.lock-error{color:var(--red);font-size:12px;margin-top:10px;min-height:16px}
+
+/* Bottom nav */
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);
+  display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;
+  padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav.bottom button .ic{font-size:18px}
+nav.bottom button.on{color:var(--accent)}
+nav.bottom button .dot{position:absolute;top:6px;margin-left:14px;background:var(--accent);color:#fff;
+  font-size:9px;font-weight:700;border-radius:8px;padding:1px 5px;display:none}
+nav.bottom button .dot.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="lock-screen" id="lock-screen">
+  <div class="lock-box">
+    <div class="icon">🛡️</div>
+    <h2>Blindados Hunter</h2>
+    <p>Digite a senha de acesso</p>
+    <input type="password" id="lock-input" inputmode="numeric" placeholder="••••" maxlength="20" autofocus>
+    <button onclick="verificarSenha()">Entrar</button>
+    <div class="lock-error" id="lock-error"></div>
+  </div>
+</div>
+
+<header>
+  <h1>🛡️ Blindados Hunter</h1>
+  <div class="upd" id="upd">Carregando...</div>
+</header>
+
+<div class="chips" id="chips"></div>
+
+<main>
+  <!-- Alertas -->
+  <div class="view on" id="view-alertas">
+    <div class="stats" id="al-stats"></div>
+    <div class="sect">Hoje</div>
+    <div id="al-hoje"><div class="loading">Carregando...</div></div>
+    <div class="sect">Anteriores</div>
+    <div id="al-rec"></div>
+  </div>
+
+  <!-- Anúncios -->
+  <div class="view" id="view-anuncios">
+    <div class="sect" id="an-sub">Anúncios</div>
+    <div id="an-list"><div class="loading">Carregando...</div></div>
+  </div>
+</main>
+
+<nav class="bottom">
+  <button class="on" data-v="alertas" onclick="setView('alertas')">
+    <span class="ic">🔔</span>Alertas
+    <span class="dot" id="dot-al">0</span>
+  </button>
+  <button data-v="anuncios" onclick="setView('anuncios')">
+    <span class="ic">🚗</span>Anúncios
+  </button>
+</nav>
+
+<script>
+// ── Config ─────────────────────────────────────────────────────────────────
+const SHEET_ID = '1AhWgRNFglLNUrsdXsBAI1ZWKlief_dhLG7UU8Weehyw';
+const PRICE_ALERT_THRESHOLD = 5000;
+
+// ── Estado ─────────────────────────────────────────────────────────────────
+let FILTROS = [], SNAPS = [], ALERTS = [], PH = [];
+let FA = 'todos', VIEW = 'alertas';
+const D7 = new Date(); D7.setDate(D7.getDate()-7);
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function fmtR(v){
+  const n = parseFloat(v);
+  if(isNaN(n)) return '—';
+  return 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+}
+function fmtDelta(v){
+  const n = parseFloat(v);
+  if(isNaN(n)) return '—';
+  return (n>0?'+R$ ':'-R$ ') + Math.round(Math.abs(n)).toLocaleString('pt-BR');
+}
+function parseKm(v){
+  if(!v) return 0;
+  let s = String(v).trim();
+  if(s.includes(',') && s.includes('.')){ return Math.round(parseFloat(s.replace(/,/g,''))); }
+  if(s.includes(',') && !s.includes('.')){ return Math.round(parseFloat(s.replace(',','.'))); }
+  if(s.includes('.')){
+    const parts = s.split('.');
+    if(parts[parts.length-1].length===3) return parseInt(s.replace(/\./g,''));
+    return Math.round(parseFloat(s));
+  }
+  return Math.round(parseFloat(s));
+}
+function fmtKm(v){
+  const n = parseKm(v);
+  return n ? n.toLocaleString('pt-BR') : '—';
+}
+
+// ── Leitura do Google Sheets via gviz (somente leitura, publico) ─────────────
+async function fetchSheet(sheetName){
+  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&headers=1`;
+  const res = await fetch(url);
+  const txt = await res.text();
+  const json = JSON.parse(txt.substring(txt.indexOf('{'), txt.lastIndexOf('}')+1));
+  const cols = json.table.cols.map(c => c.label || c.id || '');
+  return (json.table.rows||[]).map(row => {
+    const obj = {};
+    (row.c||[]).forEach((cell,i) => { obj[cols[i]] = cell ? (cell.v ?? '') : ''; });
+    return obj;
+  });
+}
+
+// ── Carregar tudo ──────────────────────────────────────────────────────────
+async function carregarTudo(){
+  try {
+    [FILTROS, SNAPS, ALERTS, PH] = await Promise.all([
+      fetchSheet('filters'),
+      fetchSheet('snapshots'),
+      fetchSheet('alerts_log'),
+      fetchSheet('price_history'),
+    ]);
+    document.getElementById('upd').textContent =
+      'Atualizado ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    renderChips();
+    renderAlertas();
+    renderAnuncios();
+  } catch(e) {
+    document.getElementById('upd').textContent = 'Erro ao carregar dados';
+    document.getElementById('al-hoje').innerHTML = '<div class="empty">Não foi possível carregar os dados.<br>Verifique a conexão e tente novamente.</div>';
+    console.error(e);
+  }
+}
+
+// ── Chips de filtro ────────────────────────────────────────────────────────
+function renderChips(){
+  const el = document.getElementById('chips');
+  const ativos = FILTROS.filter(f => String(f.active).toUpperCase()==='TRUE');
+  let h = `<div class="chip ${FA==='todos'?'on':''}" onclick="selFiltro('todos')">Todos</div>`;
+  ativos.forEach(f=>{
+    h += `<div class="chip ${FA===String(f.filter_id)?'on':''}" onclick="selFiltro('${f.filter_id}')">${f.filter_name}</div>`;
+  });
+  el.innerHTML = h;
+}
+function selFiltro(id){
+  FA = id;
+  renderChips();
+  renderAlertas();
+  renderAnuncios();
+}
+
+// ── Navegação ──────────────────────────────────────────────────────────────
+function setView(v){
+  VIEW = v;
+  document.querySelectorAll('nav.bottom button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id==='view-'+v));
+}
+
+// ── Alertas ────────────────────────────────────────────────────────────────
+const TIPOS = {NEW:'Novo',PRICE_DOWN:'Preço caiu',PRICE_UP:'Preço subiu',REMOVED:'Removido'};
+
+function renderAlertas(){
+  const hoje = new Date().toISOString().slice(0,10);
+
+  // indice de snapshots por unique_id (mais recente)
+  const snapIdx = {};
+  SNAPS.forEach(s=>{
+    const uid = String(s.unique_id);
+    if(!(uid in snapIdx)) snapIdx[uid] = s;
+  });
+
+  let hojeList = [], recList = [];
+  ALERTS.forEach(r=>{
+    if(String(r.notified).toUpperCase()==='TRUE') return;
+    const fid = String(r.filter_id);
+    if(FA!=='todos' && fid!==FA) return;
+    const uid  = String(r.unique_id);
+    const snap = snapIdx[uid] || {};
+    const data = String(r.collected_at||'').slice(0,10);
+    const item = {
+      tipo: r.alert_type,
+      titulo: r.titulo || snap.titulo || '',
+      preco_antes: fmtR(r.preco_antes),
+      preco_depois: fmtR(r.preco_depois),
+      delta: fmtDelta(r.delta),
+      delta_val: parseFloat(r.delta)||0,
+      url: r.url_anuncio || snap.url_anuncio || '',
+      marca: snap.marca||'', modelo: snap.modelo||'', ano: snap.ano||'',
+      km: snap.km, cidade: snap.cidade||'', estado: snap.estado||'',
+      data: data,
+    };
+    if(data===hoje) hojeList.push(item); else recList.push(item);
+  });
+
+  // Stats
+  const nNew  = hojeList.filter(a=>a.tipo==='NEW').length;
+  const nDown = hojeList.filter(a=>a.tipo==='PRICE_DOWN').length;
+  document.getElementById('al-stats').innerHTML = `
+    <div class="stat"><div class="v">${hojeList.length}</div><div class="l">Hoje</div></div>
+    <div class="stat"><div class="v g">${nNew}</div><div class="l">Novos</div></div>
+    <div class="stat"><div class="v b">${nDown}</div><div class="l">Caiu</div></div>
+    <div class="stat"><div class="v a">${recList.length}</div><div class="l">Antes</div></div>`;
+
+  // Dot do menu
+  const dot = document.getElementById('dot-al');
+  if(hojeList.length>0){ dot.textContent=hojeList.length; dot.classList.add('show'); }
+  else dot.classList.remove('show');
+
+  renderAlertList(hojeList, 'al-hoje', 'Nenhum alerta hoje.');
+  renderAlertList(recList.slice(-30).reverse(), 'al-rec', 'Nenhum alerta anterior.');
+}
+
+function renderAlertList(lista, elId, msg){
+  const el = document.getElementById(elId);
+  if(!lista.length){ el.innerHTML = `<div class="empty">${msg}</div>`; return; }
+  el.innerHTML = lista.map(a=>{
+    const delta = (a.tipo==='PRICE_DOWN'||a.tipo==='PRICE_UP')
+      ? `<span class="delta ${a.tipo==='PRICE_DOWN'?'dd':'du'}">${a.delta}</span>` : '';
+    const precoLine = a.tipo==='NEW'
+      ? `<div class="alert-price"><strong>${a.preco_depois}</strong></div>`
+      : a.tipo==='REMOVED' ? ''
+      : `<div class="alert-price">${a.preco_antes} → <strong>${a.preco_depois}</strong> ${delta}</div>`;
+    const meta = [a.ano, a.km?fmtKm(a.km)+' km':'', [a.cidade,a.estado].filter(Boolean).join(' · ')]
+      .filter(Boolean).join(' · ');
+    return `<div class="alert">
+      <div class="alert-top">
+        <span class="badge b${a.tipo}">${TIPOS[a.tipo]||a.tipo}</span>
+        <span class="alert-title">${a.titulo||'—'}</span>
+      </div>
+      ${meta?`<div class="alert-meta">${meta}</div>`:''}
+      ${precoLine}
+      ${a.url?`<a class="alert-link" href="${a.url}" target="_blank">Ver anúncio →</a>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── Anúncios ───────────────────────────────────────────────────────────────
+function renderAnuncios(){
+  if(!SNAPS.length){
+    document.getElementById('an-list').innerHTML = '<div class="empty">Nenhum dado coletado ainda.</div>';
+    return;
+  }
+
+  // Última coleta por filtro
+  const datas = {};
+  SNAPS.forEach(r=>{
+    const fid = String(r.filter_id);
+    const d = String(r.collected_at||'').slice(0,10);
+    if(!datas[fid]) datas[fid]=[];
+    datas[fid].push(d);
+  });
+  const ultima = {};
+  Object.keys(datas).forEach(fid=>{ ultima[fid] = datas[fid].sort().reverse()[0]; });
+
+  // first_seen por uid
+  const fsMap = {};
+  PH.forEach(r=>{
+    const uid = String(r.unique_id);
+    if(!(uid in fsMap) && r.first_seen) fsMap[uid] = r.first_seen;
+  });
+
+  const vistos = new Set();
+  let lista = [];
+  SNAPS.forEach(r=>{
+    const fid = String(r.filter_id);
+    const d = String(r.collected_at||'').slice(0,10);
+    if(d !== ultima[fid]) return;
+    if(FA!=='todos' && fid!==FA) return;
+    const uid = String(r.unique_id);
+    if(vistos.has(uid)) return;
+    vistos.add(uid);
+
+    const preco = parseFloat(r.preco)||0;
+    const fipeVal = parseFloat(r.fipe_valor)||0;
+    const fipeDiff = parseFloat(r.fipe_diff)||0;
+    const fipePct = (r.fipe_pct!==''&&r.fipe_pct!=null) ? parseFloat(r.fipe_pct) : null;
+
+    lista.push({
+      uid, titulo: r.titulo||'', marca:r.marca||'', modelo:r.modelo||'',
+      ano:r.ano||'', km:r.km, preco, preco_fmt:fmtR(preco),
+      fipe_fmt: fipeVal?fmtR(fipeVal):'—',
+      fipe_pct: fipePct,
+      blindagem:r.blindagem||'', vendedor:r.vendedor||'',
+      cidade:r.cidade||'', estado:r.estado||'',
+      url:r.url_anuncio||'', thumb:r.thumb_url||'',
+      first_seen: fsMap[uid]||'',
+    });
+  });
+
+  lista.sort((a,b)=>a.preco-b.preco);
+
+  const fn = FA==='todos' ? 'Todos os filtros' : (FILTROS.find(f=>String(f.filter_id)===FA)||{}).filter_name||'';
+  document.getElementById('an-sub').textContent = `${lista.length} anúncio(s) · ${fn}`;
+
+  const el = document.getElementById('an-list');
+  if(!lista.length){ el.innerHTML = '<div class="empty">Nenhum anúncio encontrado.</div>'; return; }
+
+  el.innerHTML = lista.map(a=>{
+    const thumb = a.thumb
+      ? `<img class="thumb" src="${a.thumb}" loading="lazy" onerror="this.outerHTML='<div class=ph>🚗</div>'">`
+      : `<div class="ph">🚗</div>`;
+    const isNew = a.first_seen && new Date(a.first_seen) >= D7;
+    let fipeHtml = '';
+    if(a.fipe_pct!==null){
+      const pct = Math.round(a.fipe_pct);
+      const cls = pct<=100 ? 'g' : 'r';
+      fipeHtml = `<div class="fipe">FIPE ${a.fipe_fmt} <span class="pct ${cls}" style="background:${pct<=100?'rgba(46,204,138,.15)':'rgba(255,92,92,.12)'}">${pct}%</span></div>`;
+    }
+    const meta = [a.ano, a.km?fmtKm(a.km)+' km':'', a.blindagem==='Sim'?'Blindado':'',
+                   [a.cidade,a.estado].filter(Boolean).join('/')].filter(Boolean).join(' · ');
+    return `<a class="card" href="${a.url}" target="_blank">
+      ${thumb}
+      <div class="info">
+        <div class="title">${a.marca} ${a.modelo}${isNew?'<span class="new-tag">novo</span>':''}</div>
+        <div class="price">${a.preco_fmt}</div>
+        <div class="meta">${meta}</div>
+        ${fipeHtml}
+      </div>
+    </a>`;
+  }).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+(async () => {
+  const ok = await checarAcesso();
+  if(ok){
+    carregarTudo();
+    setInterval(carregarTudo, 5*60*1000);
+  }
+})();
+</script>
+</body>
+</html>
